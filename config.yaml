@@ -1,0 +1,153 @@
+# Customer Segmentation Project Configuration
+
+# Random seed for reproducibility
+random_seed: 42
+
+# Data generation
+data_generation:
+  n_customers: 10000
+  date_range:
+    start: "2023-01-01"
+    end: "2024-12-31"
+  demographics:
+    age_range: [18, 75]
+    income_range: [20000, 200000]
+    locations: ["North", "South", "East", "West", "Central"]
+    genders: ["M", "F", "Other"]
+  behavioral:
+    max_orders_per_customer: 50
+    max_order_value: 5000
+    categories: ["Electronics", "Fashion", "Home", "Beauty", "Sports", "Books", "Grocery", "Toys"]
+  engagement:
+    max_email_opens: 200
+    max_clicks: 100
+    max_app_sessions: 500
+    max_support_tickets: 20
+
+# Preprocessing
+preprocessing:
+  # Features to use for clustering (subset of all generated features)
+  clustering_features:
+    - "recency_days"
+    - "frequency"
+    - "monetary"
+    - "avg_order_value"
+    - "categories_count"
+    - "email_open_rate"
+    - "click_rate"
+    - "app_sessions_per_month"
+    - "support_tickets_per_order"
+    - "customer_lifetime_value"
+    - "churn_risk_score"
+    - "age"
+    - "income"
+    - "family_size"
+  # Categorical features to one-hot encode
+  categorical_features:
+    - "gender"
+    - "location"
+    - "loyalty_tier"
+  # Scaling method: standard, minmax, robust
+  scaling: "standard"
+  # Handle missing values: drop, mean, median, mode
+  missing_strategy: "median"
+  # Feature selection
+  feature_selection:
+    enabled: true
+    method: "variance_threshold"
+    threshold: 0.01
+
+# Clustering configuration
+clustering:
+  # Algorithms to run
+  algorithms:
+    - "kmeans"
+    - "dbscan"
+    - "hierarchical"
+  
+  # K-Means settings
+  kmeans:
+    k_range: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    n_init: 20
+    max_iter: 300
+    tol: 1e-4
+    init: "kmeans++"
+    # Selection criteria
+    selection:
+      primary: "silhouette"  # silhouette, elbow, calinski_harabasz, davies_bouldin
+      elbow_weight: 0.3
+      silhouette_weight: 0.7
+  
+  # DBSCAN settings
+  dbscan:
+    eps_range: [0.3, 0.5, 0.7, 1.0, 1.2, 1.5]
+    min_samples_range: [3, 5, 7, 10, 15]
+    metric: "euclidean"
+  
+  # Hierarchical settings
+  hierarchical:
+    n_clusters_range: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    linkage: "ward"  # ward, complete, average, single
+    metric: "euclidean"
+    distance_threshold: null
+
+# Evaluation metrics
+evaluation:
+  metrics:
+    - "silhouette"
+    - "calinski_harabasz"
+    - "davies_bouldin"
+    - "inertia"
+  # For silhouette, higher is better
+  # For calinski_harabasz, higher is better
+  # For davies_bouldin, lower is better
+  # For inertia, lower is better (but needs elbow)
+
+# Segment profiling
+profiling:
+  # Number of top distinguishing features per segment
+  top_features: 10
+  # Segment naming
+  naming:
+    method: "characteristic"  # characteristic, RFM, numeric
+    prefix: "Segment"
+  # Business interpretation
+  include_rfm_analysis: true
+  include_demographic_summary: true
+  include_behavioral_summary: true
+
+# Visualization
+visualization:
+  theme: "dark"  # dark, light
+  color_palette: "viridis"  # viridis, plasma, tab10, Set2
+  static:
+    dpi: 150
+    figsize: [12, 8]
+    format: "png"
+  interactive:
+    enabled: true
+    width: 900
+    height: 600
+  plots:
+    - "segment_scatter_2d"
+    - "segment_scatter_3d"
+    - "feature_importance"
+    - "segment_profiles_heatmap"
+    - "rfm_distribution"
+    - "demographic_distribution"
+    - "dendrogram"
+    - "elbow_curve"
+    - "silhouette_analysis"
+
+# Output paths
+output:
+  models_dir: "outputs/models"
+  plots_dir: "outputs/plots"
+  reports_dir: "outputs/reports"
+  processed_data_dir: "data/processed"
+  sample_data_dir: "data/sample"
+
+# Pipeline
+pipeline:
+  save_intermediate: true
+  verbose: true

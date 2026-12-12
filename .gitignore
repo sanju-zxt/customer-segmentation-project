@@ -1,0 +1,41 @@
+# Git ignore for customer segmentation project
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data (large files)
+data/raw/
+data/processed/
+data/sample/*.csv
+data/sample/*.xlsx
+!data/sample/.gitkeep
+
+# Outputs
+outputs/models/
+outputs/plots/
+outputs/reports/
+outputs/exports/
+!outputs/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
