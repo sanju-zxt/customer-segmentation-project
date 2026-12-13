@@ -184,7 +184,7 @@ def run_hierarchical_clustering(
     linkage_matrix = None
     
     for n_clusters in n_clusters_range:
-        result = hierarchical(X, n_clusters=n_clusters, linkage=linkage, metric=metric)
+        result = hierarchical(X, n_clusters=n_clusters, linkage_method=linkage, metric=metric)
         if result.n_clusters >= 2:
             score = silhouette_score(X, result.labels)
             if score > best_score:

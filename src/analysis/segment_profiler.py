@@ -108,26 +108,29 @@ def compute_segment_profiles(
         
         # Feature statistics
         seg_X = X[mask]
+        n_features = X.shape[1]
+        # Use min of feature_names and actual columns to avoid mismatch
+        n_feat = min(len(feature_names), n_features)
         global_means = np.mean(X, axis=0)
         global_stds = np.std(X, axis=0)
         global_stds[global_stds == 0] = 1.0
         
         profile.feature_means = {
             feature_names[i]: float(np.mean(seg_X[:, i]))
-            for i in range(len(feature_names))
+            for i in range(n_feat)
         }
         profile.feature_stds = {
             feature_names[i]: float(np.std(seg_X[:, i]))
-            for i in range(len(feature_names))
+            for i in range(n_feat)
         }
         profile.feature_medians = {
             feature_names[i]: float(np.median(seg_X[:, i]))
-            for i in range(len(feature_names))
+            for i in range(n_feat)
         }
         
         # Top distinguishing features (by z-score vs global)
         z_scores = {}
-        for i, fname in enumerate(feature_names):
+        for i, fname in enumerate(feature_names[:n_feat]):
             z = (profile.feature_means[fname] - global_means[i]) / global_stds[i]
             z_scores[fname] = z
         

@@ -74,7 +74,13 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
     def fit(self, X: pd.DataFrame, y=None):
         for col in self.categorical_features:
             if col in X.columns:
-                self.categories_[col] = sorted(X[col].astype(str).unique())
+                # Convert to string first, then sort
+                vals = X[col].astype(str).unique()
+                try:
+                    self.categories_[col] = sorted(vals)
+                except TypeError:
+                    # Fallback: sort by string representation
+                    self.categories_[col] = sorted(vals, key=str)
         return self
     
     def transform(self, X: pd.DataFrame) -> np.ndarray:

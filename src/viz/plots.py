@@ -66,7 +66,11 @@ def plot_segment_scatter_2d(
     fig, ax = plt.subplots(figsize=(10, 8))
     
     unique_labels = np.unique(labels)
-    colors = plt.cm.get_cmap(palette)(np.linspace(0, 1, len(unique_labels)))
+    try:
+        cmap = plt.colormaps[palette] if hasattr(plt, 'colormaps') else plt.get_cmap(palette)
+    except AttributeError:
+        cmap = plt.cm.get_cmap(palette)
+    colors = cmap(np.linspace(0, 1, len(unique_labels)))
     
     for i, label in enumerate(unique_labels):
         mask = labels == label
@@ -117,7 +121,11 @@ def plot_segment_scatter_3d(
     ax = fig.add_subplot(111, projection='3d')
     
     unique_labels = np.unique(labels)
-    colors = plt.cm.get_cmap(palette)(np.linspace(0, 1, len(unique_labels)))
+    try:
+        cmap = plt.colormaps[palette] if hasattr(plt, 'colormaps') else plt.get_cmap(palette)
+    except AttributeError:
+        cmap = plt.cm.get_cmap(palette)
+    colors = cmap(np.linspace(0, 1, len(unique_labels)))
     
     for i, label in enumerate(unique_labels):
         mask = labels == label
@@ -160,7 +168,11 @@ def plot_feature_importance(
     fig, ax = plt.subplots(figsize=(10, max(6, len(features) * 0.4)))
     
     y_pos = np.arange(len(features))
-    colors = plt.cm.get_cmap(palette)(np.linspace(0.2, 0.8, len(features)))
+    try:
+        cmap = plt.colormaps[palette] if hasattr(plt, 'colormaps') else plt.get_cmap(palette)
+    except AttributeError:
+        cmap = plt.cm.get_cmap(palette)
+    colors = cmap(np.linspace(0.2, 0.8, len(features)))
     
     bars = ax.barh(y_pos, scores, color=colors, edgecolor='none')
     ax.set_yticks(y_pos)
@@ -258,7 +270,11 @@ def plot_rfm_distribution(
         axes = [axes]
     
     unique_labels = np.sort(np.unique(labels))
-    colors = plt.cm.get_cmap(palette)(np.linspace(0, 1, len(unique_labels)))
+    try:
+        cmap = plt.colormaps[palette] if hasattr(plt, 'colormaps') else plt.get_cmap(palette)
+    except AttributeError:
+        cmap = plt.cm.get_cmap(palette)
+    colors = cmap(np.linspace(0, 1, len(unique_labels)))
     
     for ax_idx, (rfm_name, col_name) in enumerate(rfm_columns.items()):
         ax = axes[ax_idx]
@@ -277,7 +293,8 @@ def plot_rfm_distribution(
                 segment_labels.append(f'Seg {label}')
         
         if data_by_segment:
-            bp = ax.boxplot(data_by_segment, labels=segment_labels, patch_artist=True)
+            bp = ax.boxplot(data_by_segment, patch_artist=True)
+            ax.set_xticklabels(segment_labels)
             for patch, color in zip(bp['boxes'], colors[:len(data_by_segment)]):
                 patch.set_facecolor(color)
                 patch.set_alpha(0.7)
@@ -317,7 +334,11 @@ def plot_demographic_distribution(
     axes = axes.flatten() if n_rows * n_cols > 1 else [axes]
     
     unique_labels = np.sort(np.unique(labels))
-    colors = plt.cm.get_cmap(palette)(np.linspace(0, 1, len(unique_labels)))
+    try:
+        cmap = plt.colormaps[palette] if hasattr(plt, 'colormaps') else plt.get_cmap(palette)
+    except AttributeError:
+        cmap = plt.cm.get_cmap(palette)
+    colors = cmap(np.linspace(0, 1, len(unique_labels)))
     
     for idx, col in enumerate(valid_cols):
         ax = axes[idx]
@@ -438,7 +459,11 @@ def plot_silhouette_analysis(
     fig, ax = plt.subplots(figsize=(8, 6))
     
     y_lower = 10
-    colors = plt.cm.get_cmap('tab10')(np.linspace(0, 1, n_clusters))
+    try:
+        cmap = plt.colormaps['tab10'] if hasattr(plt, 'colormaps') else plt.get_cmap('tab10')
+    except AttributeError:
+        cmap = plt.cm.get_cmap('tab10')
+    colors = cmap(np.linspace(0, 1, n_clusters))
     
     for i, label in enumerate(unique_labels):
         cluster_silhouettes = sample_silhouettes[labels == label]

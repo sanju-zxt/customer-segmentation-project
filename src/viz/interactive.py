@@ -117,11 +117,14 @@ def plot_interactive_scatter_2d(
         height=height,
         hovermode='closest',
         legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01),
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
+        xaxis={**t.get('xaxis', {})},
+        yaxis={**t.get('yaxis', {})},
     )
-    
-    fig.update_xaxes(**t['xaxis'])
-    fig.update_yaxes(**t['yaxis'])
     
     if save_path:
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
@@ -224,10 +227,14 @@ def plot_interactive_feature_importance(
     fig.update_layout(
         title=dict(text=title, x=0.5, font=dict(size=16)),
         xaxis_title='Normalized Importance Score',
-        yaxis=dict(autorange='reversed'),
+        yaxis=dict(autorange='reversed', **t.get('yaxis', {})),
         width=width,
         height=height,
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
     )
     
     if save_path:
@@ -286,10 +293,15 @@ def plot_interactive_segment_profiles(
     
     fig.update_layout(
         title=dict(text=title, x=0.5, font=dict(size=16)),
-        xaxis=dict(tickangle=45),
+        xaxis=dict(tickangle=45, **t.get('xaxis', {})),
+        yaxis={**t.get('yaxis', {})},
         width=width,
         height=height,
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
     )
     
     if save_path:
@@ -345,7 +357,11 @@ def plot_interactive_rfm(
         title=dict(text=title, x=0.5, font=dict(size=16)),
         width=width,
         height=height,
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
     )
     
     if save_path:
@@ -375,10 +391,23 @@ def plot_interactive_demographics(
     n_cols = min(3, len(valid_cols))
     n_rows = (len(valid_cols) + n_cols - 1) // n_cols
     
+    # Build proper specs array (2D list matching grid dimensions)
+    specs = []
+    for i in range(n_rows):
+        row_specs = []
+        for j in range(n_cols):
+            idx = i * n_cols + j
+            if idx < len(valid_cols):
+                col = valid_cols[idx]
+                row_specs.append({'type': 'histogram' if pd.api.types.is_numeric_dtype(df[col]) else 'bar'})
+            else:
+                row_specs.append({})  # Empty spec for padding
+        specs.append(row_specs)
+    
     fig = make_subplots(
         rows=n_rows, cols=n_cols,
         subplot_titles=[c.replace('_', ' ').title() for c in valid_cols],
-        specs=[[{'type': 'histogram' if pd.api.types.is_numeric_dtype(df[c]) else 'bar'} for c in valid_cols[i*n_cols:(i+1)*n_cols]] for i in range(n_rows)]
+        specs=specs
     )
     
     unique_labels = np.sort(np.unique(labels))
@@ -420,7 +449,11 @@ def plot_interactive_demographics(
         barmode='group',
         width=width,
         height=height,
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
     )
     
     if save_path:
@@ -488,7 +521,13 @@ def plot_interactive_elbow(
         yaxis_title='Inertia (WCSS)',
         width=width,
         height=height,
-        **{k: v for k, v in t.items() if k != 'template'}
+        template=t.get('template'),
+        paper_bgcolor=t.get('paper_bgcolor'),
+        plot_bgcolor=t.get('plot_bgcolor'),
+        font=t.get('font'),
+        colorway=t.get('colorway'),
+        xaxis={**t.get('xaxis', {})},
+        yaxis={**t.get('yaxis', {})},
     )
     
     if save_path:
