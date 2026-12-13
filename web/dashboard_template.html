@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Segmentation Dashboard</title>
+<style>
+:root {
+  --bg: #0B0F14; --panel: #121821; --panel2: #172029; --border: #1E2733;
+  --text: #E6EDF5; --muted: #8B9AAB; --accent: #4F8CFF; --accent2: #22D3EE;
+  --good: #34D399; --bad: #F87171; --warn: #FBBF24; --radius: 14px;
+}
+[data-theme="light"] {
+  --bg: #F5F7FB; --panel: #FFFFFF; --panel2: #F7F9FC; --border: #DCE3EE;
+  --text: #0F172A; --muted: #5A6B80;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
+header { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 18px; }
+.brand span { color: var(--accent); }
+nav { display: flex; gap: 4px; flex: 1; }
+nav a { color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+nav a:hover, nav a.active { background: var(--panel2); color: var(--text); }
+#btnTheme { background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+section { margin-bottom: 32px; }
+h2 { font-size: 20px; margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.grid { display: grid; gap: 16px; }
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-value { font-size: 28px; font-weight: 700; margin: 6px 0; }
+.kpi-sub { color: var(--muted); font-size: 12px; }
+.seg-grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.seg-card { border-left: 4px solid var(--accent); }
+.seg-card h3 { font-size: 16px; margin-bottom: 8px; }
+.seg-meta { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.chip { background: var(--panel2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+.rfm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.rfm-item { background: var(--panel2); border-radius: 8px; padding: 10px; text-align: center; }
+.rfm-item .v { font-size: 18px; font-weight: 700; }
+.rfm-item .l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.feat-list { font-size: 13px; }
+.feat-list li { margin: 4px 0; display: flex; justify-content: space-between; gap: 8px; }
+.feat-list .z { color: var(--muted); font-size: 12px; }
+.insight { display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; background: var(--panel2); border-left: 3px solid var(--accent); }
+.insight.good { border-left-color: var(--good); }
+.insight.risk { border-left-color: var(--bad); }
+.insight.characteristic { border-left-color: var(--warn); }
+.insight .icon { font-size: 18px; }
+.insight h4 { font-size: 14px; margin-bottom: 4px; }
+.insight p { font-size: 13px; color: var(--muted); }
+.rec { background: var(--panel2); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.rec h4 { font-size: 14px; margin-bottom: 4px; }
+.rec .pri { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.rec .pri.High { background: rgba(248,113,113,.15); color: var(--bad); }
+.rec .pri.Medium { background: rgba(251,191,36,.15); color: var(--warn); }
+.rec .pri.Low { background: rgba(139,154,171,.15); color: var(--muted); }
+.rec p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.algo-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.algo-card h3 { font-size: 15px; margin-bottom: 8px; text-transform: capitalize; }
+.algo-card .metric { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.algo-card .metric:last-child { border-bottom: none; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; margin-top: 12px; }
+.bar { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 4px; opacity: .8; }
+.bar:hover { opacity: 1; }
+.bar-label { display: flex; gap: 4px; font-size: 10px; color: var(--muted); }
+.bar-label span { flex: 1; text-align: center; }
+.plots-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.plot-card a { display: block; text-decoration: none; color: var(--text); }
+.plot-card .thumb { height: 120px; border-radius: 8px; background: var(--panel2); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 8px; }
+.plot-card h4 { font-size: 14px; }
+.plot-card p { font-size: 12px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 11px; text-transform: uppercase; cursor: pointer; user-select: none; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--panel2); }
+.num { text-align: right; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+.bar-fill { height: 8px; border-radius: 4px; background: var(--accent); }
+@media (max-width: 720px) { main { padding: 16px; } .seg-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Customer<span>Segmentation</span></div>
+  <nav>
+    <a href="#overview" class="active">Overview</a>
+    <a href="#segments">Segments</a>
+    <a href="#insights">Insights</a>
+    <a href="#algorithms">Algorithms</a>
+    <a href="#plots">Charts</a>
+    <a href="#data">Data</a>
+  </nav>
+  <button id="btnTheme" onclick="toggleTheme()">🌙 / ☀️</button>
+</header>
+<main>
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="sub">Customer segmentation results from the latest pipeline run</p>
+    <div class="grid kpi-grid" id="kpiGrid"></div>
+  </section>
+
+  <section id="segments">
+    <h2>Segment Profiles</h2>
+    <p class="sub">Best model: <span id="bestAlgo"></span></p>
+    <div class="grid seg-grid" id="segGrid"></div>
+  </section>
+
+  <section id="insights">
+    <h2>Insights & Recommendations</h2>
+    <p class="sub">Automated rule-based insights from the filtered segmentation</p>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;" id="insightGrid">
+      <div><h3 style="margin-bottom:12px;font-size:15px;">Insights</h3><div id="insightsList"></div></div>
+      <div><h3 style="margin-bottom:12px;font-size:15px;">Recommendations</h3><div id="recsList"></div></div>
+    </div>
+  </section>
+
+  <section id="algorithms">
+    <h2>Algorithm Comparison</h2>
+    <p class="sub">All clustering algorithms run and their metrics</p>
+    <div class="grid algo-grid" id="algoGrid"></div>
+  </section>
+
+  <section id="plots">
+    <h2>Interactive Charts</h2>
+    <p class="sub">Click to open full interactive Plotly visualizations</p>
+    <div class="grid plots-grid" id="plotsGrid"></div>
+  </section>
+
+  <section id="data">
+    <h2>Segment Assignments</h2>
+    <p class="sub">First 100 of <span id="totalRows"></span> customer segment assignments</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<div class="footer">Customer Segmentation Project · Pure NumPy/SciPy · Data stays local</div>
+
+<script>
+/*__DATA__*/
+
+const fmt = {
+  money: v => '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 0}),
+  num: v => Number(v).toLocaleString('en-US'),
+  pct: v => Number(v).toFixed(1) + '%',
+};
+
+function toggleTheme() {
+  const el = document.documentElement;
+  el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('seg-theme', el.dataset.theme);
+}
+
+const savedTheme = localStorage.getItem('seg-theme');
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+// KPIs
+const r = DATA.report;
+document.getElementById('kpiGrid').innerHTML = [
+  ['Total Customers', fmt.num(r.total_customers)],
+  ['Segments Found', r.n_segments],
+  ['Best Algorithm', r.algorithm],
+  ['Silhouette Score', r.silhouette_score.toFixed(4)],
+  ['Top Driver', Object.entries(r.feature_importance).sort((a,b)=>b[1]-a[1])[0][0].replace(/_/g,' ')],
+  ['Insights', r.insights.length],
+].map(([l,v]) => `<div class="card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div></div>`).join('');
+
+// Segments
+document.getElementById('bestAlgo').textContent = r.algorithm + ' (silhouette ' + r.silhouette_score.toFixed(4) + ')';
+const palette = ['#4F8CFF','#22D3EE','#34D399','#FBBF24','#A78BFA','#F87171','#60A5FA'];
+document.getElementById('segGrid').innerHTML = r.segment_profiles.map((p, i) => {
+  const rfm = p.rfm_stats || {};
+  const rec = rfm.recency ? rfm.recency.mean.toFixed(0) + ' days' : '-';
+  const freq = rfm.frequency ? rfm.frequency.mean.toFixed(1) : '-';
+  const mon = rfm.monetary ? fmt.money(rfm.monetary.mean) : '-';
+  const feats = (p.top_features || []).slice(0, 5).map(([f, z]) =>
+    `<li><span>${f.replace(/_/g,' ')}</span><span class="z">z=${z >= 0 ? '+' : ''}${z.toFixed(2)}</span></li>`).join('');
+  return `<div class="card seg-card" style="border-left-color:${palette[i % palette.length]}">
+    <h3>${p.suggested_name || 'Segment ' + p.segment_id}</h3>
+    <div class="seg-meta">
+      <span class="chip">${fmt.num(p.size)} customers</span>
+      <span class="chip">${p.percentage.toFixed(1)}%</span>
+    </div>
+    <div class="rfm">
+      <div class="rfm-item"><div class="v">${rec}</div><div class="l">Recency</div></div>
+      <div class="rfm-item"><div class="v">${freq}</div><div class="l">Frequency</div></div>
+      <div class="rfm-item"><div class="v">${mon}</div><div class="l">Monetary</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">${p.description}</p>
+    <ul class="feat-list">${feats}</ul>
+  </div>`;
+}).join('');
+
+// Insights + Recommendations
+const icons = { opportunity: '🟢', risk: '🔴', characteristic: '🟡', recommendation: '💡' };
+document.getElementById('insightsList').innerHTML = r.insights.map(i =>
+  `<div class="insight ${i.type}"><span class="icon">${icons[i.type] || 'ℹ️'}</span>
+   <div><h4>${i.title}${i.segment_id !== null ? ' (Seg ' + i.segment_id + ')' : ''}</h4><p>${i.description}</p></div></div>`).join('');
+document.getElementById('recsList').innerHTML = (r.recommendations || []).map(rec =>
+  `<div class="rec"><h4>Segment ${rec.segment}: ${rec.action} <span class="pri ${rec.priority}">${rec.priority}</span></h4><p>${rec.description}</p></div>`).join('');
+
+// Algorithms
+document.getElementById('algoGrid').innerHTML = Object.entries(DATA.models).map(([name, m]) => {
+  const sizes = Object.values(m.sizes);
+  const max = Math.max(...sizes);
+  const bars = Object.entries(m.sizes).map(([lbl, sz]) =>
+    `<div class="bar" style="height:${(sz/max*100).toFixed(1)}%" title="Cluster ${lbl}: ${sz}"></div>`).join('');
+  const barLabels = Object.keys(m.sizes).map(l => `<span>${l}</span>`).join('');
+  const met = m.metrics || {};
+  return `<div class="card algo-card ${name === r.algorithm ? 'best' : ''}" ${name === r.algorithm ? 'style="border-color:var(--good)"' : ''}>
+    <h3>${name}${name === r.algorithm ? ' ⭐' : ''}</h3>
+    <div class="metric"><span>Clusters</span><b>${m.n_clusters}</b></div>
+    <div class="metric"><span>Silhouette</span><b>${(met.silhouette ?? 0).toFixed(4)}</b></div>
+    <div class="metric"><span>Calinski-Harabasz</span><b>${(met.calinski_harabasz ?? 0).toFixed(1)}</b></div>
+    <div class="metric"><span>Davies-Bouldin</span><b>${(met.davies_bouldin ?? 0).toFixed(3)}</b></div>
+    <div class="metric"><span>Inertia</span><b>${fmt.num(met.inertia ?? 0)}</b></div>
+    <div class="bars">${bars}</div>
+    <div class="bar-label">${barLabels}</div>
+  </div>`;
+}).join('');
+
+// Plots
+const plotIcons = { scatter: '📊', profiles: '🔥', importance: '📈', rfm: '💰', demographic: '👥', elbow: '📉' };
+document.getElementById('plotsGrid').innerHTML = DATA.plots.map(p => {
+  const icon = Object.entries(plotIcons).find(([k]) => p.toLowerCase().includes(k))?.[1] || '📊';
+  const title = p.replace(/\.html$/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return `<div class="card plot-card"><a href="plots/${p}" target="_blank">
+    <div class="thumb">${icon}</div><h4>${title}</h4><p>Open interactive chart →</p></a></div>`;
+}).join('');
+
+// Data table
+const rows = DATA.segments_sample;
+document.getElementById('totalRows').textContent = fmt.num(DATA.report.total_customers);
+const cols = Object.keys(rows[0] || {});
+document.getElementById('tableHead').innerHTML = cols.map(c => `<th onclick="sortTable('${c}')">${c.replace(/_/g,' ')}</th>`).join('');
+let sortCol = null, sortAsc = true;
+function renderTable(data) {
+  document.getElementById('tableBody').innerHTML = data.map(row =>
+    `<tr>${cols.map(c => `<td class="${typeof row[c] === 'number' ? 'num' : ''}">${row[c]}</td>`).join('')}</tr>`).join('');
+}
+function sortTable(c) {
+  if (sortCol === c) sortAsc = !sortAsc; else { sortCol = c; sortAsc = true; }
+  const sorted = [...rows].sort((a, b) => {
+    const va = a[c], vb = b[c];
+    return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * (sortAsc ? 1 : -1);
+  });
+  renderTable(sorted);
+}
+renderTable(rows);
+
+// Nav active state on scroll
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

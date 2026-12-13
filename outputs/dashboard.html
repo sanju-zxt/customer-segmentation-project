@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Segmentation Dashboard</title>
+<style>
+:root {
+  --bg: #0B0F14; --panel: #121821; --panel2: #172029; --border: #1E2733;
+  --text: #E6EDF5; --muted: #8B9AAB; --accent: #4F8CFF; --accent2: #22D3EE;
+  --good: #34D399; --bad: #F87171; --warn: #FBBF24; --radius: 14px;
+}
+[data-theme="light"] {
+  --bg: #F5F7FB; --panel: #FFFFFF; --panel2: #F7F9FC; --border: #DCE3EE;
+  --text: #0F172A; --muted: #5A6B80;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
+header { position: sticky; top: 0; z-index: 10; background: var(--panel); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 18px; }
+.brand span { color: var(--accent); }
+nav { display: flex; gap: 4px; flex: 1; }
+nav a { color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+nav a:hover, nav a.active { background: var(--panel2); color: var(--text); }
+#btnTheme { background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+section { margin-bottom: 32px; }
+h2 { font-size: 20px; margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.grid { display: grid; gap: 16px; }
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-value { font-size: 28px; font-weight: 700; margin: 6px 0; }
+.kpi-sub { color: var(--muted); font-size: 12px; }
+.seg-grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.seg-card { border-left: 4px solid var(--accent); }
+.seg-card h3 { font-size: 16px; margin-bottom: 8px; }
+.seg-meta { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.chip { background: var(--panel2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+.rfm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.rfm-item { background: var(--panel2); border-radius: 8px; padding: 10px; text-align: center; }
+.rfm-item .v { font-size: 18px; font-weight: 700; }
+.rfm-item .l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.feat-list { font-size: 13px; }
+.feat-list li { margin: 4px 0; display: flex; justify-content: space-between; gap: 8px; }
+.feat-list .z { color: var(--muted); font-size: 12px; }
+.insight { display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; background: var(--panel2); border-left: 3px solid var(--accent); }
+.insight.good { border-left-color: var(--good); }
+.insight.risk { border-left-color: var(--bad); }
+.insight.characteristic { border-left-color: var(--warn); }
+.insight .icon { font-size: 18px; }
+.insight h4 { font-size: 14px; margin-bottom: 4px; }
+.insight p { font-size: 13px; color: var(--muted); }
+.rec { background: var(--panel2); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.rec h4 { font-size: 14px; margin-bottom: 4px; }
+.rec .pri { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.rec .pri.High { background: rgba(248,113,113,.15); color: var(--bad); }
+.rec .pri.Medium { background: rgba(251,191,36,.15); color: var(--warn); }
+.rec .pri.Low { background: rgba(139,154,171,.15); color: var(--muted); }
+.rec p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.algo-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.algo-card h3 { font-size: 15px; margin-bottom: 8px; text-transform: capitalize; }
+.algo-card .metric { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.algo-card .metric:last-child { border-bottom: none; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; margin-top: 12px; }
+.bar { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 4px; opacity: .8; }
+.bar:hover { opacity: 1; }
+.bar-label { display: flex; gap: 4px; font-size: 10px; color: var(--muted); }
+.bar-label span { flex: 1; text-align: center; }
+.plots-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.plot-card a { display: block; text-decoration: none; color: var(--text); }
+.plot-card .thumb { height: 120px; border-radius: 8px; background: var(--panel2); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 8px; }
+.plot-card h4 { font-size: 14px; }
+.plot-card p { font-size: 12px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 11px; text-transform: uppercase; cursor: pointer; user-select: none; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--panel2); }
+.num { text-align: right; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+.bar-fill { height: 8px; border-radius: 4px; background: var(--accent); }
+@media (max-width: 720px) { main { padding: 16px; } .seg-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Customer<span>Segmentation</span></div>
+  <nav>
+    <a href="#overview" class="active">Overview</a>
+    <a href="#segments">Segments</a>
+    <a href="#insights">Insights</a>
+    <a href="#algorithms">Algorithms</a>
+    <a href="#plots">Charts</a>
+    <a href="#data">Data</a>
+  </nav>
+  <button id="btnTheme" onclick="toggleTheme()">🌙 / ☀️</button>
+</header>
+<main>
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="sub">Customer segmentation results from the latest pipeline run</p>
+    <div class="grid kpi-grid" id="kpiGrid"></div>
+  </section>
+
+  <section id="segments">
+    <h2>Segment Profiles</h2>
+    <p class="sub">Best model: <span id="bestAlgo"></span></p>
+    <div class="grid seg-grid" id="segGrid"></div>
+  </section>
+
+  <section id="insights">
+    <h2>Insights & Recommendations</h2>
+    <p class="sub">Automated rule-based insights from the filtered segmentation</p>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;" id="insightGrid">
+      <div><h3 style="margin-bottom:12px;font-size:15px;">Insights</h3><div id="insightsList"></div></div>
+      <div><h3 style="margin-bottom:12px;font-size:15px;">Recommendations</h3><div id="recsList"></div></div>
+    </div>
+  </section>
+
+  <section id="algorithms">
+    <h2>Algorithm Comparison</h2>
+    <p class="sub">All clustering algorithms run and their metrics</p>
+    <div class="grid algo-grid" id="algoGrid"></div>
+  </section>
+
+  <section id="plots">
+    <h2>Interactive Charts</h2>
+    <p class="sub">Click to open full interactive Plotly visualizations</p>
+    <div class="grid plots-grid" id="plotsGrid"></div>
+  </section>
+
+  <section id="data">
+    <h2>Segment Assignments</h2>
+    <p class="sub">First 100 of <span id="totalRows"></span> customer segment assignments</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<div class="footer">Customer Segmentation Project · Pure NumPy/SciPy · Data stays local</div>
+
+<script>
+const DATA = {"report": {"algorithm": "hierarchical", "parameters": {"k": 2}, "n_segments": 2, "total_customers": 5000, "silhouette_score": 0.14366343310730553, "global_stats": {"total_customers": 5000, "n_segments": 2, "segment_sizes": {"0": 842, "1": 4158}, "segment_percentages": {"0": 16.84, "1": 83.16}}, "feature_importance": {"recency_days": 0.004892622295535083, "frequency": 0.028064936890852075, "monetary": 0.004562779677643416, "avg_order_value": 0.003309824089426729, "categories_count": 0.0008933100385671081, "email_open_rate": 0.026859464424996194, "click_rate": 0.013155207398139532, "app_sessions_per_month": 0.0071130616054057355, "support_tickets_per_order": 0.1350572784623717, "customer_lifetime_value": 0.004093799249140328, "churn_risk_score": 0.019989453291111462, "age": 0.0001010469487031598, "income": 0.0002588993383011594, "family_size": 9.864279192480159e-06, "gender_F": 8.710195591630389e-06, "gender_M": 0.00026533823464461494, "gender_Other": 0.0010904299415977097, "location_Central": 9.158080687579528e-05, "location_East": 6.972599498133193e-06, "location_North": 2.171617196566595e-05, "location_South": 3.4054004947387763e-07, "location_West": 1.6117509156038033e-06, "loyalty_tier_Bronze": 1.0, "loyalty_tier_Gold": 0.012059184194245624, "loyalty_tier_Platinum": 0.006522856797754308, "loyalty_tier_Silver": 0.008953019475417939}, "segment_profiles": [{"segment_id": 0, "size": 842, "percentage": 16.84, "suggested_name": "Segment 0: High Loyalty Tier Bronze", "description": "Contains 842 customers (16.8% of total). Key differentiators: loyalty tier Bronze above average (z=2.07); support tickets per order above average (z=1.52); frequency below average (z=-0.88). RFM: avg recency 570 days, avg frequency 1.8 orders, avg monetary $317. Demographics: avg age 40.3, mostly M (51%), avg income 46813.6, mostly North (24%), avg family_size 1.4.", "top_features": [["loyalty_tier_Bronze", 2.0701766511388526], ["support_tickets_per_order", 1.523438750613144], ["frequency", -0.8767917372678734], ["email_open_rate", -0.8603460203688553], ["churn_risk_score", 0.7570995430808942], ["click_rate", 0.6265353869456051], ["loyalty_tier_Gold", -0.6020925039264499], ["loyalty_tier_Silver", -0.5237588028215603], ["app_sessions_per_month", -0.4695196267837041], ["loyalty_tier_Platinum", -0.45047223549964344]], "rfm_stats": {"recency": {"mean": 570.396674584323, "median": 605.0, "std": 154.49276257128375, "min": 158.0, "max": 730.0, "q25": 431.75, "q75": 730.0}, "frequency": {"mean": 1.809976247030879, "median": 1.0, "std": 3.5080332812571458, "min": 1.0, "max": 50.0, "q25": 1.0, "q75": 2.0}, "monetary": {"mean": 316.78184815068914, "median": 81.86236945816356, "std": 1271.157587717888, "min": 10.0, "max": 21766.22504402936, "q25": 25.883245537821324, "q75": 222.22077932511922}}, "demographic_summary": {"age": {"type": "numeric", "mean": 40.34916864608076, "median": 40.0, "std": 12.847469962789205}, "gender": {"type": "categorical", "distribution": {"M": 433, "F": 405, "Other": 4}, "top": "M", "top_pct": 51.42517814726841}, "income": {"type": "numeric", "mean": 46813.585510688834, "median": 40658.0, "std": 23574.547476735785}, "location": {"type": "categorical", "distribution": {"North": 199, "West": 173, "South": 168, "East": 165, "Central": 137}, "top": "North", "top_pct": 23.634204275534444}, "family_size": {"type": "numeric", "mean": 1.3954869358669835, "median": 1.0, "std": 1.1821617325468166}}, "behavioral_summary": {"avg_order_value": {"mean": 141.99508088429516, "median": 66.74310111213265, "std": 220.27704918103592, "q25": 20.486342478489266, "q75": 159.31174547999757}, "categories_count": {"mean": 2.6365795724465557, "median": 2.0, "std": 1.4665486630778946, "q25": 1.0, "q75": 3.0}, "email_open_rate": {"mean": 0.8234946747851183, "median": 0.9166666666666666, "std": 0.2261763833155827, "q25": 0.8, "q75": 0.9478672985781991}, "click_rate": {"mean": 1.5504892254736864, "median": 0.6535947712418301, "std": 2.7848326297978954, "q25": 0.48, "q75": 1.6904081632653063}, "app_sessions_per_month": {"mean": 6.717040864897628, "median": 4.0, "std": 7.646803969093935, "q25": 1.3333333333333333, "q75": 9.0}, "support_tickets_per_order": {"mean": 2.90430212348874, "median": 2.5, "std": 2.0006468771808805, "q25": 1.5, "q75": 4.0}, "customer_lifetime_value": {"mean": 584.1372674668381, "median": 140.62932032112528, "std": 2592.403992267349, "q25": 42.28354003695812, "q75": 376.0742520589565}, "churn_risk_score": {"mean": 0.8465424126005306, "median": 0.8670123282869928, "std": 0.12339502394695666, "q25": 0.7526066450592285, "q75": 0.963640896029625}}}, {"segment_id": 1, "size": 4158, "percentage": 83.16, "suggested_name": "Segment 1: Low Loyalty Tier Bronze", "description": "Contains 4158 customers (83.2% of total). Key differentiators: loyalty tier Bronze below average (z=-0.42); support tickets per order below average (z=-0.31); frequency above average (z=0.18). RFM: avg recency 492 days, avg frequency 15.4 orders, avg monetary $5286. Demographics: avg age 39.4, mostly F (49%), avg income 49693.3, mostly North (25%), avg family_size 1.4.", "top_features": [["loyalty_tier_Bronze", -0.4192132612455301], ["support_tickets_per_order", -0.3084981789360912], ["frequency", 0.1775513811398627], ["email_open_rate", 0.1742211036918173], ["churn_risk_score", -0.15331356788699205], ["click_rate", -0.12687416926604123], ["loyalty_tier_Gold", 0.12192445606206609], ["loyalty_tier_Silver", 0.10606178739195621], ["app_sessions_per_month", 0.0950782890216159], ["loyalty_tier_Platinum", 0.09122116938208266]], "rfm_stats": {"recency": {"mean": 491.8655603655604, "median": 488.0, "std": 165.810626268513, "min": 64.0, "max": 730.0, "q25": 359.0, "q75": 639.75}, "frequency": {"mean": 15.407647907647908, "median": 11.0, "std": 12.900537671535513, "min": 1.0, "max": 50.0, "q25": 6.0, "q75": 21.0}, "monetary": {"mean": 5285.7696517945005, "median": 1608.0218984303638, "std": 11764.896666420369, "min": 10.0, "max": 240116.49167171543, "q25": 430.5878566834148, "q75": 5245.904241259654}}, "demographic_summary": {"age": {"type": "numeric", "mean": 39.44660894660895, "median": 39.0, "std": 13.165492827536102}, "gender": {"type": "categorical", "distribution": {"F": 2042, "M": 1907, "Other": 209}, "top": "F", "top_pct": 49.11014911014911}, "income": {"type": "numeric", "mean": 49693.306637806636, "median": 43276.5, "std": 26625.1461838257}, "location": {"type": "categorical", "distribution": {"North": 1040, "West": 869, "East": 845, "South": 823, "Central": 581}, "top": "North", "top_pct": 25.012025012025013}, "family_size": {"type": "numeric", "mean": 1.3706108706108706, "median": 1.0, "std": 1.1514900919657418}}, "behavioral_summary": {"avg_order_value": {"mean": 285.29748257638687, "median": 159.523768497115, "std": 386.34889126324356, "q25": 59.20241874486054, "q75": 364.72143455171}, "categories_count": {"mean": 2.972823472823473, "median": 3.0, "std": 1.6763599244214147, "q25": 2.0, "q75": 4.0}, "email_open_rate": {"mean": 0.9361283208590059, "median": 0.9478672985781991, "std": 0.04207359274519724, "q25": 0.9302325581395349, "q75": 0.9569377990430622}, "click_rate": {"mean": 0.5914794253131795, "median": 0.5, "std": 0.47428513660581995, "q25": 0.48, "q75": 0.5952380952380952}, "app_sessions_per_month": {"mean": 12.445091469149693, "median": 9.541958041958042, "std": 10.317213385261729, "q25": 4.666666666666667, "q75": 17.5}, "support_tickets_per_order": {"mean": 0.43342847966939885, "median": 0.24621212121212122, "std": 0.5915974871292716, "q25": 0.1, "q75": 0.5}, "customer_lifetime_value": {"mean": 11299.235243121402, "median": 3164.8992383304303, "std": 26789.769557821248, "q25": 850.7165908183721, "q75": 10698.589528101817}, "churn_risk_score": {"mean": 0.6821888778782558, "median": 0.6934959906712947, "std": 0.17767466821490976, "q25": 0.5681532279072805, "q75": 0.8241332970873214}}}], "insights": [{"type": "opportunity", "segment_id": 1, "title": "High-value customers", "description": "Average spend $5286. Focus on retention and upselling.", "priority": 1, "metric_value": 5285.7696517945005}, {"type": "risk", "segment_id": 0, "title": "Churn risk", "description": "High recency (570 days) and low frequency (1.8). Implement win-back campaigns.", "priority": 1, "metric_value": 570.396674584323}, {"type": "opportunity", "segment_id": 1, "title": "Large addressable segment", "description": "This segment represents 83.2% of customers. Prioritize marketing resources here.", "priority": 1, "metric_value": 83.16}, {"type": "risk", "segment_id": null, "title": "Poor segment separation", "description": "Silhouette score of 0.144 suggests overlapping segments. Consider different features or algorithms.", "priority": 1, "metric_value": 0.14366343310730553}, {"type": "risk", "segment_id": null, "title": "Imbalanced segments", "description": "Largest segment contains 83.2% of customers. Consider adjusting clustering parameters.", "priority": 2, "metric_value": 83.16}, {"type": "opportunity", "segment_id": 1, "title": "Loyal customers", "description": "High purchase frequency (15.4 orders). Ideal for loyalty programs and referrals.", "priority": 2, "metric_value": 15.407647907647908}, {"type": "characteristic", "segment_id": 0, "title": "Distinctive: Loyalty Tier Bronze", "description": "This segment has significantly higher Loyalty Tier Bronze (z-score: 2.07).", "priority": 2, "metric_value": 2.0701766511388526}, {"type": "characteristic", "segment_id": null, "title": "Key segmentation drivers", "description": "Top drivers: loyalty_tier_Bronze (1.00), support_tickets_per_order (0.14), frequency (0.03). These features most differentiate segments.", "priority": 2, "metric_value": null}], "recommendations": [{"segment": 1, "action": "Retention & Upsell", "description": "Implement VIP program, personalized offers, early access to new products", "priority": "High"}, {"segment": 1, "action": "Mass Marketing", "description": "Broad channel campaigns, brand awareness, seasonal promotions", "priority": "Medium"}, {"segment": 1, "action": "Loyalty Program", "description": "Points system, referral rewards, exclusive content", "priority": "Medium"}]}, "models": {"kmeans": {"metrics": {"silhouette": 0.14151751583506417, "calinski_harabasz": 415.30382782280464, "davies_bouldin": 2.0254195823999175, "inertia": 86720.82197097591, "n_clusters": 7, "cluster_sizes": [94, 437, 815, 843, 210, 1356, 1245]}, "n_clusters": 7, "sizes": {"0": 94, "1": 437, "2": 815, "3": 843, "4": 210, "5": 1356, "6": 1245}}, "dbscan": {"metrics": {"silhouette": -0.2924430410753669, "calinski_harabasz": 7.472099494199767, "davies_bouldin": 1.6515197058329436, "inertia": 199206.41946954152, "n_clusters": 12, "cluster_sizes": [4844, 10, 26, 21, 10, 15, 15, 15, 8, 10, 16, 10]}, "n_clusters": 12, "sizes": {"-1": 4844, "0": 10, "1": 26, "2": 21, "3": 10, "4": 15, "5": 15, "6": 15, "7": 8, "8": 10, "9": 16, "10": 10}}, "hierarchical": {"metrics": {"silhouette": 0.14366343310730553, "calinski_harabasz": 457.2633989956102, "davies_bouldin": 2.3441658032334427, "inertia": 119103.32324551477, "n_clusters": 2, "cluster_sizes": [842, 4158]}, "n_clusters": 2, "sizes": {"0": 842, "1": 4158}}}, "segments_sample": [{"customer_id": "CUST-000001", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000002", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000003", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000004", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000005", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000006", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000007", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000008", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000009", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000010", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000011", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000012", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000013", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000014", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000015", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000016", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000017", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000018", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000019", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000020", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000021", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000022", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000023", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000024", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000025", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000026", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000027", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000028", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000029", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000030", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000031", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000032", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000033", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000034", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000035", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000036", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000037", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000038", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000039", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000040", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000041", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000042", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000043", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000044", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000045", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000046", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000047", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000048", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000049", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000050", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000051", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000052", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000053", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000054", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000055", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000056", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000057", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000058", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000059", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000060", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000061", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000062", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000063", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000064", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000065", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000066", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000067", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000068", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000069", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000070", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000071", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000072", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000073", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000074", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000075", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000076", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000077", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000078", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000079", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000080", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000081", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000082", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000083", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000084", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000085", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000086", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000087", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000088", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000089", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000090", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000091", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000092", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000093", "segment": 0, "segment_name": "Segment 0: High Loyalty Tier Bronze"}, {"customer_id": "CUST-000094", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000095", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000096", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000097", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000098", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000099", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}, {"customer_id": "CUST-000100", "segment": 1, "segment_name": "Segment 1: Low Loyalty Tier Bronze"}], "segment_counts": {"0": 842, "1": 4158}, "plots": ["demographics_interactive.html", "elbow_curve.html", "feature_importance.html", "rfm_interactive.html", "segment_profiles.html", "segment_scatter_2d.html", "segment_scatter_3d.html"]};
+
+const fmt = {
+  money: v => '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 0}),
+  num: v => Number(v).toLocaleString('en-US'),
+  pct: v => Number(v).toFixed(1) + '%',
+};
+
+function toggleTheme() {
+  const el = document.documentElement;
+  el.dataset.theme = el.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('seg-theme', el.dataset.theme);
+}
+
+const savedTheme = localStorage.getItem('seg-theme');
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+// KPIs
+const r = DATA.report;
+document.getElementById('kpiGrid').innerHTML = [
+  ['Total Customers', fmt.num(r.total_customers)],
+  ['Segments Found', r.n_segments],
+  ['Best Algorithm', r.algorithm],
+  ['Silhouette Score', r.silhouette_score.toFixed(4)],
+  ['Top Driver', Object.entries(r.feature_importance).sort((a,b)=>b[1]-a[1])[0][0].replace(/_/g,' ')],
+  ['Insights', r.insights.length],
+].map(([l,v]) => `<div class="card"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div></div>`).join('');
+
+// Segments
+document.getElementById('bestAlgo').textContent = r.algorithm + ' (silhouette ' + r.silhouette_score.toFixed(4) + ')';
+const palette = ['#4F8CFF','#22D3EE','#34D399','#FBBF24','#A78BFA','#F87171','#60A5FA'];
+document.getElementById('segGrid').innerHTML = r.segment_profiles.map((p, i) => {
+  const rfm = p.rfm_stats || {};
+  const rec = rfm.recency ? rfm.recency.mean.toFixed(0) + ' days' : '-';
+  const freq = rfm.frequency ? rfm.frequency.mean.toFixed(1) : '-';
+  const mon = rfm.monetary ? fmt.money(rfm.monetary.mean) : '-';
+  const feats = (p.top_features || []).slice(0, 5).map(([f, z]) =>
+    `<li><span>${f.replace(/_/g,' ')}</span><span class="z">z=${z >= 0 ? '+' : ''}${z.toFixed(2)}</span></li>`).join('');
+  return `<div class="card seg-card" style="border-left-color:${palette[i % palette.length]}">
+    <h3>${p.suggested_name || 'Segment ' + p.segment_id}</h3>
+    <div class="seg-meta">
+      <span class="chip">${fmt.num(p.size)} customers</span>
+      <span class="chip">${p.percentage.toFixed(1)}%</span>
+    </div>
+    <div class="rfm">
+      <div class="rfm-item"><div class="v">${rec}</div><div class="l">Recency</div></div>
+      <div class="rfm-item"><div class="v">${freq}</div><div class="l">Frequency</div></div>
+      <div class="rfm-item"><div class="v">${mon}</div><div class="l">Monetary</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">${p.description}</p>
+    <ul class="feat-list">${feats}</ul>
+  </div>`;
+}).join('');
+
+// Insights + Recommendations
+const icons = { opportunity: '🟢', risk: '🔴', characteristic: '🟡', recommendation: '💡' };
+document.getElementById('insightsList').innerHTML = r.insights.map(i =>
+  `<div class="insight ${i.type}"><span class="icon">${icons[i.type] || 'ℹ️'}</span>
+   <div><h4>${i.title}${i.segment_id !== null ? ' (Seg ' + i.segment_id + ')' : ''}</h4><p>${i.description}</p></div></div>`).join('');
+document.getElementById('recsList').innerHTML = (r.recommendations || []).map(rec =>
+  `<div class="rec"><h4>Segment ${rec.segment}: ${rec.action} <span class="pri ${rec.priority}">${rec.priority}</span></h4><p>${rec.description}</p></div>`).join('');
+
+// Algorithms
+document.getElementById('algoGrid').innerHTML = Object.entries(DATA.models).map(([name, m]) => {
+  const sizes = Object.values(m.sizes);
+  const max = Math.max(...sizes);
+  const bars = Object.entries(m.sizes).map(([lbl, sz]) =>
+    `<div class="bar" style="height:${(sz/max*100).toFixed(1)}%" title="Cluster ${lbl}: ${sz}"></div>`).join('');
+  const barLabels = Object.keys(m.sizes).map(l => `<span>${l}</span>`).join('');
+  const met = m.metrics || {};
+  return `<div class="card algo-card ${name === r.algorithm ? 'best' : ''}" ${name === r.algorithm ? 'style="border-color:var(--good)"' : ''}>
+    <h3>${name}${name === r.algorithm ? ' ⭐' : ''}</h3>
+    <div class="metric"><span>Clusters</span><b>${m.n_clusters}</b></div>
+    <div class="metric"><span>Silhouette</span><b>${(met.silhouette ?? 0).toFixed(4)}</b></div>
+    <div class="metric"><span>Calinski-Harabasz</span><b>${(met.calinski_harabasz ?? 0).toFixed(1)}</b></div>
+    <div class="metric"><span>Davies-Bouldin</span><b>${(met.davies_bouldin ?? 0).toFixed(3)}</b></div>
+    <div class="metric"><span>Inertia</span><b>${fmt.num(met.inertia ?? 0)}</b></div>
+    <div class="bars">${bars}</div>
+    <div class="bar-label">${barLabels}</div>
+  </div>`;
+}).join('');
+
+// Plots
+const plotIcons = { scatter: '📊', profiles: '🔥', importance: '📈', rfm: '💰', demographic: '👥', elbow: '📉' };
+document.getElementById('plotsGrid').innerHTML = DATA.plots.map(p => {
+  const icon = Object.entries(plotIcons).find(([k]) => p.toLowerCase().includes(k))?.[1] || '📊';
+  const title = p.replace(/\.html$/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return `<div class="card plot-card"><a href="plots/${p}" target="_blank">
+    <div class="thumb">${icon}</div><h4>${title}</h4><p>Open interactive chart →</p></a></div>`;
+}).join('');
+
+// Data table
+const rows = DATA.segments_sample;
+document.getElementById('totalRows').textContent = fmt.num(DATA.report.total_customers);
+const cols = Object.keys(rows[0] || {});
+document.getElementById('tableHead').innerHTML = cols.map(c => `<th onclick="sortTable('${c}')">${c.replace(/_/g,' ')}</th>`).join('');
+let sortCol = null, sortAsc = true;
+function renderTable(data) {
+  document.getElementById('tableBody').innerHTML = data.map(row =>
+    `<tr>${cols.map(c => `<td class="${typeof row[c] === 'number' ? 'num' : ''}">${row[c]}</td>`).join('')}</tr>`).join('');
+}
+function sortTable(c) {
+  if (sortCol === c) sortAsc = !sortAsc; else { sortCol = c; sortAsc = true; }
+  const sorted = [...rows].sort((a, b) => {
+    const va = a[c], vb = b[c];
+    return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * (sortAsc ? 1 : -1);
+  });
+  renderTable(sorted);
+}
+renderTable(rows);
+
+// Nav active state on scroll
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

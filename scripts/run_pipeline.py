@@ -498,6 +498,16 @@ def main():
     segments_df.to_csv(processed_dir / "segments.csv", index=False)
     print(f"   Saved segment assignments: {processed_dir / 'segments.csv'}")
     
+    # Generate web dashboard
+    print("\n8. Generating web dashboard...")
+    try:
+        from scripts.generate_dashboard import generate_dashboard
+        dashboard_path = generate_dashboard(str(output_dir), "web/dashboard_template.html")
+        print(f"   Dashboard: {dashboard_path}")
+        print(f"   View at: python -m http.server 8765 --directory {output_dir} → http://127.0.0.1:8765/dashboard.html")
+    except Exception as e:
+        print(f"   Dashboard generation skipped: {e}")
+
     print("\n" + "=" * 60)
     print("PIPELINE COMPLETE")
     print("=" * 60)
